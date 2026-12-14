@@ -87,6 +87,15 @@ def draw_small(title, cols, idxs, srows):
         y0 += rh
     buf = io.BytesIO(); img.save(buf, format="PNG"); buf.seek(0); return buf
 
+async def cmd_date(u: Update, c: ContextTypes.DEFAULT_TYPE):
+    txt, data = (u.message.text or "").strip(), load_data()
+    if m := re.search(r'(\d{1,2}\.\d{1,2}\.20\d{2})', txt):
+        dt = m.group(1)
+        if not any(r["date"] == dt for r in data["rows"]):
+            data["rows"].append({"date": dt, "vals": [""]*6})
+            data["small"] = (data["small"] + [[""]*6])[-16:]
+        save_data(data); await u.message.reply_text(f"📅 ရက်စွဲ {dt} သတ်မှတ်ပြီးပါပြီ။ ထွက်ဂဏန်း (၂) လုံး ရိုက်ထည့်နိုင်ပါပြီ။")
+
 async def on_msg(u: Update, c: ContextTypes.DEFAULT_TYPE):
     txt, data = (u.message.text or "").strip(), load_data()
     if m := re.match(r'^(\d{1,2}\.\d{1,2}\.20\d{2})\s*(.*)$', txt):
@@ -96,6 +105,13 @@ async def on_msg(u: Update, c: ContextTypes.DEFAULT_TYPE):
         save_data(data); await send_all(u, data); return
     if (m := re.match(r'^(5|6|7|8|9|10)\s*pm\s*(\d{2}|\*)$', txt, re.I)) and data["rows"]:
         idx = int(m.group(1)) - 5; data["rows"][-1]["vals"][idx] = data["small"][-1][idx] = m.group(2)
+        save_data(data); await send_all(u, data); return
+    if (nums := re.findall(r'\d{2}|\*', txt)) and data["rows"]:
+        vals = data["rows"][-1]["vals"]
+        for n in nums:
+            if "" in vals:
+                idx = vals.index("")
+                vals[idx] = data["small"][-1][idx] = n
         save_data(data); await send_all(u, data)
 
 
@@ -113,6 +129,7 @@ if __name__ == "__main__":
     app = Application.builder().token(BOT_TOKEN).build()
 async def cmd_show(u, c): await send_all(u, load_data())
 app.add_handler(CommandHandler("show", cmd_show))
+app.add_handler(CommandHandler("date", cmd_date))
 
 app.add_handler(CommandHandler(["egypt", "london"], cmd_mode))
 app.add_handler(CommandHandler("clear", cmd_clear))
