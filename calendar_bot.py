@@ -113,7 +113,7 @@ if __name__ == "__main__":
 async def cmd_show(u, c): await send_all(u, load_data())
 app.add_handler(CommandHandler("show", cmd_show))
 
-    app.add_handler(CommandHandler(["egypt", "london"], cmd_mode))
-    app.add_handler(CommandHandler("clear", cmd_clear))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_msg))
-    app.run_polling()
+app.add_handler(CommandHandler(["egypt", "london"], cmd_mode))
+app.add_handler(CommandHandler("clear", cmd_clear))
+app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_msg))
+app.run_polling()
