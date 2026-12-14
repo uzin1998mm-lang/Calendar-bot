@@ -111,7 +111,7 @@ if __name__ == "__main__":
     threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), KeepAlive).serve_forever(), daemon=True).start()
     app = Application.builder().token(BOT_TOKEN).build()
 async def cmd_show(u, c): await send_all(u, load_data())
-    app.add_handler(CommandHandler("show", cmd_show))
+app.add_handler(CommandHandler("show", cmd_show))
 
     app.add_handler(CommandHandler(["egypt", "london"], cmd_mode))
     app.add_handler(CommandHandler("clear", cmd_clear))
