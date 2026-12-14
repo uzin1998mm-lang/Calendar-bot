@@ -104,7 +104,7 @@ async def cmd_mode(u: Update, c: ContextTypes.DEFAULT_TYPE):
     save_data(data); await u.message.reply_text(f"✅ {data['title']} ပြောင်းပြီးပါပြီ။")
 
 async def cmd_clear(u: Update, c: ContextTypes.DEFAULT_TYPE):
-FILE    if os.path.exists(DATA_FILE): os.remove(DATA_)
+    if os.path.exists(DATA_FILE): os.remove(DATA_FILE)
     await u.message.reply_text("🔄 မူလဂဏန်းများ ပြန်ထည့်ပြီးပါပြီ။ /show နှိပ်ကြည့်ပါ။")
 
 if __name__ == "__main__":
