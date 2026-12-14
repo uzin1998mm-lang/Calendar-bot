@@ -91,29 +91,34 @@ async def cmd_date(u: Update, c: ContextTypes.DEFAULT_TYPE):
     txt, data = (u.message.text or "").strip(), load_data()
     if m := re.search(r'(\d{1,2}\.\d{1,2}\.20\d{2})', txt):
         dt = m.group(1)
-        if not any(r["date"] == dt for r in data["rows"]):
+        if f := next((r for r in data["rows"] if r["date"] == dt), None):
+            f["vals"] = [""]*6
+            if data["small"]: data["small"][-1] = [""]*6
+        else:
             data["rows"].append({"date": dt, "vals": [""]*6})
             data["small"] = (data["small"] + [[""]*6])[-16:]
-        save_data(data); await u.message.reply_text(f"📅 ရက်စွဲ {dt} သတ်မှတ်ပြီးပါပြီ။ ထွက်ဂဏန်း (၂) လုံး ရိုက်ထည့်နိုင်ပါပြီ။")
+        save_data(data); await u.message.reply_text(f"📅 ရက်စွဲ {dt} အသစ်သတ်မှတ်ပြီးပါပြီ။ ဂဏန်းရိုက်ထည့်နိုင်ပါပြီ။")
 
 async def on_msg(u: Update, c: ContextTypes.DEFAULT_TYPE):
-    txt, data = (u.message.text or "").strip(), load_data()
-    if m := re.match(r'^(\d{1,2}\.\d{1,2}\.20\d{2})\s*(.*)$', txt):
-        dt, nums = m.group(1), (re.findall(r'\d{2}|\*', m.group(2)) + [""]*6)[:6]
-        if f := next((r for r in data["rows"] if r["date"] == dt), None): f["vals"] = nums; data["small"][-1] = nums
-        else: data["rows"].append({"date": dt, "vals": nums}); data["small"] = (data["small"] + [nums])[-16:]
-        save_data(data); await send_all(u, data); return
-    if (m := re.match(r'^(5|6|7|8|9|10)\s*pm\s*(\d{2}|\*)$', txt, re.I)) and data["rows"]:
-        idx = int(m.group(1)) - 5; data["rows"][-1]["vals"][idx] = data["small"][-1][idx] = m.group(2)
-        save_data(data); await send_all(u, data); return
-    if (nums := re.findall(r'\d{2}|\*', txt)) and data["rows"]:
-        vals = data["rows"][-1]["vals"]
-        for n in nums:
-            if "" in vals:
-                idx = vals.index("")
-                vals[idx] = data["small"][-1][idx] = n
-        save_data(data); await send_all(u, data)
-
+    try:
+        txt, data = (u.message.text or "").strip(), load_data()
+        if m := re.match(r'^(\d{1,2}\.\d{1,2}\.20\d{2})\s*(.*)$', txt):
+            dt, nums = m.group(1), (re.findall(r'\d{2}|\*', m.group(2)) + [""]*6)[:6]
+            if f := next((r for r in data["rows"] if r["date"] == dt), None): f["vals"] = nums; data["small"][-1] = nums
+            else: data["rows"].append({"date": dt, "vals": nums}); data["small"] = (data["small"] + [nums])[-16:]
+            save_data(data); await send_all(u, data); return
+        if (m := re.match(r'^(5|6|7|8|9|10)\s*pm\s*(\d{2}|\*)$', txt, re.I)) and data["rows"]:
+            idx = int(m.group(1)) - 5; data["rows"][-1]["vals"][idx] = data["small"][-1][idx] = m.group(2)
+            save_data(data); await send_all(u, data); return
+        if (nums := re.findall(r'\d{2}|\*', txt)) and data["rows"]:
+            vals = data["rows"][-1]["vals"]
+            for n in nums:
+                if "" in vals:
+                    idx = vals.index("")
+                    vals[idx] = data["small"][-1][idx] = n
+            save_data(data); await send_all(u, data)
+    except Exception as e:
+        await u.message.reply_text(f"⚠️ Error: {e}")
 
 async def cmd_mode(u: Update, c: ContextTypes.DEFAULT_TYPE):
     data = load_data(); is_lon = "london" in u.message.text.lower()
