@@ -104,13 +104,15 @@ async def cmd_mode(u: Update, c: ContextTypes.DEFAULT_TYPE):
     save_data(data); await u.message.reply_text(f"✅ {data['title']} ပြောင်းပြီးပါပြီ။")
 
 async def cmd_clear(u: Update, c: ContextTypes.DEFAULT_TYPE):
-    if os.path.exists(DATA_FILE): os.remove(DATA_FILE)
+FILE    if os.path.exists(DATA_FILE): os.remove(DATA_)
     await u.message.reply_text("🔄 မူလဂဏန်းများ ပြန်ထည့်ပြီးပါပြီ။ /show နှိပ်ကြည့်ပါ။")
 
 if __name__ == "__main__":
     threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), KeepAlive).serve_forever(), daemon=True).start()
     app = Application.builder().token(BOT_TOKEN).build()
-    app.add_handler(CommandHandler("show", lambda u, c: send_all(u, load_data())))
+async def cmd_show(u, c): await send_all(u, load_data())
+    app.add_handler(CommandHandler("show", cmd_show))
+
     app.add_handler(CommandHandler(["egypt", "london"], cmd_mode))
     app.add_handler(CommandHandler("clear", cmd_clear))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_msg))
