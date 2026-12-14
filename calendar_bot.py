@@ -86,21 +86,17 @@ def draw_small(title, cols, idxs, srows):
         y0 += rh
     buf = io.BytesIO(); img.save(buf, format="PNG"); buf.seek(0); return buf
 
-async def send_all(u: Update, data):
-    await u.message.reply_photo(draw_main(data), caption=f"📅 {data['title']} CALENDAR")
-    for cols, idxs in [(["5Pm","6Pm","7Pm"],[0,1,2]),(["8Pm","9Pm","10Pm"],[3,4,5]),(["5Pm","6pm"],[0,1]),(["7pm","8Pm"],[2,3]),(["9pm","10Pm"],[4,5])]:
-        await u.message.reply_photo(draw_small(data["title"].title(), cols, idxs, data["small"]))
-
 async def on_msg(u: Update, c: ContextTypes.DEFAULT_TYPE):
     txt, data = (u.message.text or "").strip(), load_data()
-    if m := re.match(r'^(\d{1,2}\.\d{1,2}\.\d{4})\s+(.*)$', txt):
+    if m := re.match(r'^(\d{1,2}\.\d{1,2}\.\d{4})\s*(.*)$', txt):
         dt, nums = m.group(1), (re.findall(r'\d{2}|\*', m.group(2)) + [""]*6)[:6]
         if f := next((r for r in data["rows"] if r["date"] == dt), None): f["vals"] = nums; data["small"][-1] = nums
         else: data["rows"].append({"date": dt, "vals": nums}); data["small"] = (data["small"] + [nums])[-16:]
         save_data(data); await send_all(u, data); return
-    if (m := re.match(r'^(5|6|7|8|9|10)\s*pm\s+(\d{2}|\*)$', txt, re.I)) and data["rows"]:
+    if (m := re.match(r'^(5|6|7|8|9|10)\s*pm\s*(\d{2}|\*)$', txt, re.I)) and data["rows"]:
         idx = int(m.group(1)) - 5; data["rows"][-1]["vals"][idx] = data["small"][-1][idx] = m.group(2)
         save_data(data); await send_all(u, data)
+
 
 async def cmd_mode(u: Update, c: ContextTypes.DEFAULT_TYPE):
     data = load_data(); is_lon = "london" in u.message.text.lower()
