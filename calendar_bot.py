@@ -88,7 +88,7 @@ def draw_small(title, cols, idxs, srows):
 
 async def on_msg(u: Update, c: ContextTypes.DEFAULT_TYPE):
     txt, data = (u.message.text or "").strip(), load_data()
-    if m := re.match(r'^(\d{1,2}\.\d{1,2}\.\d{4})\s*(.*)$', txt):
+        if m := re.match(r'^(\d{1,2}\.\d{1,2}\.20\d{2})\s*(.*)$', txt):
         dt, nums = m.group(1), (re.findall(r'\d{2}|\*', m.group(2)) + [""]*6)[:6]
         if f := next((r for r in data["rows"] if r["date"] == dt), None): f["vals"] = nums; data["small"][-1] = nums
         else: data["rows"].append({"date": dt, "vals": nums}); data["small"] = (data["small"] + [nums])[-16:]
@@ -104,7 +104,8 @@ async def cmd_mode(u: Update, c: ContextTypes.DEFAULT_TYPE):
     save_data(data); await u.message.reply_text(f"✅ {data['title']} ပြောင်းပြီးပါပြီ။")
 
 async def cmd_clear(u: Update, c: ContextTypes.DEFAULT_TYPE):
-    d = load_data(); d["rows"] = []; d["small"] = []; save_data(d); await u.message.reply_text("🧹 ရှင်းလင်းပြီးပါပြီ။")
+    if os.path.exists(DATA_FILE): os.remove(DATA_FILE)
+    await u.message.reply_text("🔄 မူလဂဏန်းများ ပြန်ထည့်ပြီးပါပြီ။ /show နှိပ်ကြည့်ပါ။")
 
 if __name__ == "__main__":
     threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), KeepAlive).serve_forever(), daemon=True).start()
