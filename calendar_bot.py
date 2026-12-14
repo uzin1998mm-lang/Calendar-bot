@@ -88,7 +88,7 @@ def draw_small(title, cols, idxs, srows):
 
 async def on_msg(u: Update, c: ContextTypes.DEFAULT_TYPE):
     txt, data = (u.message.text or "").strip(), load_data()
-        if m := re.match(r'^(\d{1,2}\.\d{1,2}\.20\d{2})\s*(.*)$', txt):
+    if m := re.match(r'^(\d{1,2}\.\d{1,2}\.20\d{2})\s*(.*)$', txt):
         dt, nums = m.group(1), (re.findall(r'\d{2}|\*', m.group(2)) + [""]*6)[:6]
         if f := next((r for r in data["rows"] if r["date"] == dt), None): f["vals"] = nums; data["small"][-1] = nums
         else: data["rows"].append({"date": dt, "vals": nums}); data["small"] = (data["small"] + [nums])[-16:]
