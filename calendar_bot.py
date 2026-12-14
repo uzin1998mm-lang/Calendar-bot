@@ -82,7 +82,7 @@ def draw_small(title, cols, idxs, srows):
     rec = srows[-16:]
     for r in range(17):
         vals = rec[r] if r < len(rec) else []
-        digs = [ch for idx in idxs for ch in (list(vals[idx]) if idx < len(vals) and len(vals[idx]) == 2 else ["", ""])]
+        digs = [ch for idx in idxs for ch in ((list(vals[idx]) + ["", ""])[:2] if idx < len(vals) else ["", ""])]
         for c in range(nc): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
     buf = io.BytesIO(); img.save(buf, format="PNG"); buf.seek(0); return buf
