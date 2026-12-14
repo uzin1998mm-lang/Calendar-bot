@@ -66,7 +66,9 @@ def font(sz, mm=False):
     return ImageFont.load_default()
 
 def to_buf(img):
-    b = io.BytesIO(); img.save(b, format="PNG"); b.seek(0); return b
+    img = img.resize((int(img.width * 0.65), int(img.height * 0.65)), Image.LANCZOS)
+    b = io.BytesIO(); img.save(b, format="PNG", optimize=True); b.seek(0); return b
+
 
 def draw_eg_main(data):
     W, H = 900, 1300
