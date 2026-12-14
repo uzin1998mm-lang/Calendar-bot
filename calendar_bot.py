@@ -66,7 +66,7 @@ def font(sz, mm=False):
     return ImageFont.load_default()
 
 def to_buf(img):
-    img = img.resize((int(img.width * 0.65), int(img.height * 0.65)), Image.LANCZOS)
+    img = img.resize((int(img.width * 0.55), int(img.height * 0.55)), Image.LANCZOS)
     b = io.BytesIO(); img.save(b, format="PNG", optimize=True); b.seek(0); return b
 
 
