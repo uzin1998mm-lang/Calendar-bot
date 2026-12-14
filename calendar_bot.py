@@ -56,7 +56,7 @@ def draw_main(data):
     d.text((W-30, H-22), data["link"], fill="black", font=fh, anchor="rm")
     rows = data["rows"][-60:]
     for x0, rlist in [(15, rows[:30]), (475, rows[30:60])]:
-        cw, y, cx =, 65, x0
+        cw, y, cx = list([115, 48, 48, 48, 48, 48, 48]), 65, x0
         for i, h in enumerate(["Date", "5PM", "6PM", "7PM", "8PM", "9PM", "10PM"]):
             d.rectangle([cx, y, cx+cw[i], y+36], fill="#EB7B30", outline="black", width=2); d.text((cx+cw[i]//2, y+18), h, fill="black", font=fh, anchor="mm"); cx += cw[i]
         y += 36
