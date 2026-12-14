@@ -86,6 +86,10 @@ def draw_small(title, cols, idxs, srows):
         for c in range(nc): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
     buf = io.BytesIO(); img.save(buf, format="PNG"); buf.seek(0); return buf
+async def send_all(u: Update, data):
+    await u.message.reply_photo(draw_main(data), caption=f"📅 {data['title']} CALENDAR")
+    for cols, idxs in [(["5Pm","6Pm","7Pm"],[0,1,2]),(["8Pm","9Pm","10Pm"],[3,4,5]),(["5Pm","6pm"],[0,1]),(["7pm","8Pm"],[2,3]),(["9pm","10Pm"],[4,5])]:
+        await u.message.reply_photo(draw_small(data["title"].title(), cols, idxs, data["small"]))
 
 async def cmd_date(u: Update, c: ContextTypes.DEFAULT_TYPE):
     txt, data = (u.message.text or "").strip(), load_data()
