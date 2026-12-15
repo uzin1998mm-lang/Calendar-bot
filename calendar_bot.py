@@ -1,7 +1,7 @@
 import os, re, json, io, asyncio, threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from PIL import Image, ImageDraw, ImageFont
-from telegram import Update
+from telegram import Update, InputMediaPhoto
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
 EGYPT_BOT_TOKEN = "8843545504:AAH3WR6Z_kATj-5liLQ7if-yx9QLZyYhk58"
@@ -189,18 +189,24 @@ def draw_lon_pair(cols, idxs, data):
 
 def build_app(tok, m):
     app = Application.builder().token(tok).build()
-    async def send_all(u: Update):
+        async def send_all(u: Update):
         data = load_data(m)
         if m == "london":
-            imgs = [draw_lon_cal(data), draw_lon_big(data), draw_lon_6time(data)] + [draw_lon_pair(c, i, data) for c, i in [(["9:30","11:30"],[0,1]),(["1:30","3:30"],[2,3]),(["5:30","7:30"],[4,5])]]
+            imgs = [draw_lon_cal(data), draw_lon_big(data), draw_lon_nttime(data)] + [draw_lon_pair(c, i, data) for c, i in [((["9:30","11:30"],[0,1])),((["1:30","3:30"],[2,3])),((["5:30","7:30"],[4,5]))]]
+            media = []
             for im in imgs:
-                im.seek(0); await u.message.reply_photo(im)
-                if LONDON_CHANNEL:
-                    im.seek(0); await app.bot.send_photo(LONDON_CHANNEL, im)
+                im.seek(0)
+                media.append(InputMediaPhoto(im))
+            await u.message.reply_media_group(media)
+            if LONDON_CHANNEL:
+                for im in imgs: im.seek(0)
+                await app.bot.send_media_group(LONDON_CHANNEL, [InputMediaPhoto(im) for im in imgs])
         else:
-            await u.message.reply_photo(draw_eg_main(data))
+            media = [InputMediaPhoto(draw_eg_main(data))]
             for cols, idxs in [(["5Pm","6Pm","7Pm"],[0,1,2]),(["8Pm","9Pm","10Pm"],[3,4,5]),(["5Pm","6pm"],[0,1]),(["7pm","8Pm"],[2,3]),(["9pm","10Pm"],[4,5])]:
-                await u.message.reply_photo(draw_eg_small(cols, idxs, data["rows"]))
+                media.append(InputMediaPhoto(draw_eg_small(cols, idxs, data["rows"])))
+            await u.message.reply_media_group(media)
+
 
     async def cmd_date(u: Update, c: ContextTypes.DEFAULT_TYPE):
         txt, data = (u.message.text or "").strip(), load_data(m)
