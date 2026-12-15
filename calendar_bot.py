@@ -6,6 +6,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 
 EGYPT_BOT_TOKEN = "8843545504:AAH3WR6Z_kATj-5liLQ7if-yx9QLZyYhk58"
 LONDON_BOT_TOKEN = "9023220551:AAG-P4RDiIPzwNXqSHWwUVATKPfMwpBDwHc"
+LONDON_CHANNEL = "@LONDON2D2025"
 
 INIT_EGYPT = [
     ["14.10.2026","11","71","96","60","97","91"],["15.10.2026","98","49","64","73","08","20"],["16.10.2026","36","83","88","69","58","70"],
@@ -188,14 +189,14 @@ def draw_lon_pair(cols, idxs, data):
 
 def build_app(tok, m):
     app = Application.builder().token(tok).build()
-    async def send_all(u: Update):
+        async def send_all(u: Update):
         data = load_data(m)
         if m == "london":
-            await u.message.reply_photo(draw_lon_cal(data))
-            await u.message.reply_photo(draw_lon_big(data))
-            await u.message.reply_photo(draw_lon_6time(data))
-            for cols, idxs in [(["9:30","11:30"],[0,1]),(["1:30","3:30"],[2,3]),(["5:30","7:30"],[4,5])]:
-                await u.message.reply_photo(draw_lon_pair(cols, idxs, data))
+            imgs = [draw_lon_cal(data), draw_lon_big(data), draw_lon_6time(data)] + [draw_lon_pair(c, i, data) for c, i in [(["9:30","11:30"],[0,1]),(["1:30","3:30"],[2,3]),(["5:30","7:30"],[4,5])]]
+            for im in imgs:
+                im.seek(0); await u.message.reply_photo(im)
+                if LONDON_CHANNEL:
+                    im.seek(0); await app.bot.send_photo(LONDON_CHANNEL, im)
         else:
             await u.message.reply_photo(draw_eg_main(data))
             for cols, idxs in [(["5Pm","6Pm","7Pm"],[0,1,2]),(["8Pm","9Pm","10Pm"],[3,4,5]),(["5Pm","6pm"],[0,1]),(["7pm","8Pm"],[2,3]),(["9pm","10Pm"],[4,5])]:
