@@ -65,10 +65,8 @@ def font(sz, mm=False):
         if os.path.exists(p): return ImageFont.truetype(p, sz)
     return ImageFont.load_default()
 
-def to_buf(img, scale=0.65):
-    img = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
-    b = io.BytesIO(); img.save(b, format="PNG", optimize=True); b.seek(0); return b
-
+def to_buf(img):
+    b = io.BytesIO(); img.save(b, format="PNG"); b.seek(0); return b
 
 def draw_eg_main(data):
     W, H = 900, 1300
@@ -153,42 +151,40 @@ def draw_lon_big(data):
     return to_buf(img)
 
 def draw_lon_6time(data):
-    cw, rh = 65, 44
+    cw, rh = 34, 24
     tw = 4 * cw
-    W, H = tw + 220, 16*rh + 170
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(26)
-    x0, y0 = 15, 20
-    d.rectangle([x0, y0, x0+tw, y0+45], fill="white", outline="black", width=2); d.text((x0+tw//2, y0+22), "LONDON 90 Z", fill="#145A32", font=font(24), anchor="mm"); y0 += 45
-    d.rectangle([x0, y0, x0+tw, y0+42], fill="#4E2712", outline="black", width=2); d.text((x0+tw//2, y0+21), "6 TIME", fill="#F7D08A", font=font(24), anchor="mm"); y0 += 46
+    W, H = tw + 260, 16*rh + 110
+    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(15)
+    x0, y0 = 12, 12
+    d.rectangle([x0, y0, x0+tw, y0+26], fill="white", outline="black", width=1); d.text((x0+tw//2, y0+13), "LONDON 90 Z", fill="#145A32", font=font(14), anchor="mm"); y0 += 26
+    d.rectangle([x0, y0, x0+tw, y0+24], fill="#4E2712", outline="black", width=1); d.text((x0+tw//2, y0+12), "6 TIME", fill="#F7D08A", font=font(14), anchor="mm"); y0 += 27
     rec = data["rows"][-5:]
     for r in range(5):
         vals = rec[r]["vals"] if r < len(rec) else [""]*6
         for br in range(3):
             digs = ((list(vals[br*2])+["",""])[:2]) + ((list(vals[br*2+1])+["",""])[:2])
-            for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
+            for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=1); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
             y0 += rh
-        y0 += 8
-    for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2)
-    return to_buf(img, 0.35)
-
+        y0 += 5
+    for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=1)
+    return to_buf(img)
 
 def draw_lon_pair(cols, idxs, data):
-    cw, rh = 62, 44
+    cw, rh = 34, 24
     tw = 4 * cw
-    W, H = tw + 220, 18*rh + 120
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(25)
-    x0, y0 = 15, 20
-    d.rectangle([x0, y0, x0+tw, y0+44], fill="white", outline="black", width=2); d.text((x0+tw//2, y0+22), "LONDON 2D", fill="#145A32", font=font(24), anchor="mm"); y0 += 44
-    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+40], fill="#4E2712", outline="black", width=2); d.text((x0+i*2*cw+cw, y0+20), h, fill="#F7D08A", font=font(21), anchor="mm")
-    y0 += 40
+    W, H = tw + 260, 18*rh + 80
+    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(15)
+    x0, y0 = 12, 12
+    d.rectangle([x0, y0, x0+tw, y0+26], fill="white", outline="black", width=1); d.text((x0+tw//2, y0+13), "LONDON 2D", fill="#145A32", font=font(14), anchor="mm"); y0 += 26
+    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+24], fill="#4E2712", outline="black", width=1); d.text((x0+i*2*cw+cw, y0+12), h, fill="#F7D08A", font=font(13), anchor="mm")
+    y0 += 24
     rec = data["rows"][-17:]
     for r in range(18):
         vals = rec[r]["vals"] if r < len(rec) else []
         digs = [ch for idx in idxs for ch in ((list(vals[idx])+["",""])[:2] if idx < len(vals) else ["",""])]
-        for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
+        for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=1); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
-    return to_buf(img, 0.35)
-
+    return to_buf(img)
 
 def build_app(tok, m):
     app = Application.builder().token(tok).build()
