@@ -200,7 +200,7 @@ def build_app(tok, m):
             await u.message.reply_media_group(media)
             if LONDON_CHANNEL:
                 for im in imgs: im.seek(0)
-                await app.bot.send_media_group(LONDON_CHANNEL, [InputMediaPhoto(im) for im in imgs])
+                await app.bot.send_media_group(LONDON_CHANNEL, [InputMediaPhoto(im, caption="*** 🅛🅞🅝🅓🅞🅝 ➋🅓 ***\n 90🆉 🆄🅿🅳🅰🆃🅴" if i == 0 else None) for i, im in enumerate(imgs)])
         else:
             media = [InputMediaPhoto(draw_eg_main(data))]
             for cols, idxs in [(["5Pm","6Pm","7Pm"],[0,1,2]),(["8Pm","9Pm","10Pm"],[3,4,5]),(["5Pm","6pm"],[0,1]),(["7pm","8Pm"],[2,3]),(["9pm","10Pm"],[4,5])]:
