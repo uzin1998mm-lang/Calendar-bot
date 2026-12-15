@@ -169,7 +169,7 @@ def draw_lon_6time(data):
             y0 += rh
         y0 += 8
     for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2)
-    return to_buf(img, 0.45)
+    return to_buf(img, 0.35)
 
 
 def draw_lon_pair(cols, idxs, data):
@@ -187,7 +187,7 @@ def draw_lon_pair(cols, idxs, data):
         digs = [ch for idx in idxs for ch in ((list(vals[idx])+["",""])[:2] if idx < len(vals) else ["",""])]
         for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
-    return to_buf(img, 0.45)
+    return to_buf(img, 0.35)
 
 
 def build_app(tok, m):
