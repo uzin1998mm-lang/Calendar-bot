@@ -1,4 +1,4 @@
-import os, re, json, io, asyncio, threading
+import os, re, json, io, threading, base64, urllib.request
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from PIL import Image, ImageDraw, ImageFont
 from telegram import Update, InputMediaPhoto
@@ -51,16 +51,37 @@ class KeepAlive(BaseHTTPRequestHandler):
     def do_GET(self): self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
     def do_HEAD(self): self.send_response(200); self.end_headers()
 
+GH_TOKEN = os.environ.get("GH_TOKEN", "")
+GH_REPO = "uzin1998mm-lang/Calendar-bot"
+
+def gh_req(fn, method="GET", body=None):
+    if not GH_TOKEN: return None
+    req = urllib.request.Request(f"https://github.com{GH_REPO}/contents/{fn}", data=json.dumps(body).encode() if body else None, method=method, headers={"Authorization": f"token {GH_TOKEN}", "Accept": "application/vnd.github.v3+json"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r: return json.loads(r.read().decode())
+    except Exception: return None
+
 def load_data(m):
     fn = f"{m}_data.json"
     if not os.path.exists(fn):
+        if res := gh_req(fn):
+            d = json.loads(base64.b64decode(res["content"]).decode())
+            with open(fn, "w") as f: json.dump(d, f)
+            return d
         src = INIT_LONDON if m == "london" else INIT_EGYPT
         d = {"rows": [{"date": r[0], "vals": r[1:]} for r in src]}
         save_data(d, m); return d
     with open(fn, "r") as f: return json.load(f)
 
 def save_data(d, m):
-    with open(f"{m}_data.json", "w") as f: json.dump(d, f)
+    fn = f"{m}_data.json"
+    with open(fn, "w") as f: json.dump(d, f)
+    if GH_TOKEN:
+        res = gh_req(fn)
+        body = {"message": f"update {fn}", "content": base64.b64encode(json.dumps(d).encode()).decode()}
+        if res and "sha" in res: body["sha"] = res["sha"]
+        gh_req(fn, "PUT", body)
+
 
 def font(sz, mm=False):
     paths = ["/usr/share/fonts/truetype/noto/NotoSansMyanmar-Bold.ttf", "/usr/share/fonts/truetype/padauk/Padauk-Bold.ttf"] if mm else []
