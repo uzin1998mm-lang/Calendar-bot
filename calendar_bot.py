@@ -192,7 +192,7 @@ def build_app(tok, m):
     async def send_all(u: Update):
         data = load_data(m)
         if m == "london":
-            imgs = [draw_lon_cal(data), draw_lon_big(data), draw_lon_nttime(data)] + [draw_lon_pair(c, i, data) for c, i in [((["9:30","11:30"],[0,1])),((["1:30","3:30"],[2,3])),((["5:30","7:30"],[4,5]))]]
+            imgs = [draw_lon_cal(data), draw_lon_big(data), draw_lon_6time(data)] + [draw_lon_pair(c, i, data) for c, i in [((["9:30","11:30"],[0,1])),((["1:30","3:30"],[2,3])),((["5:30","7:30"],[4,5]))]]
             media = []
             for im in imgs:
                 im.seek(0)
