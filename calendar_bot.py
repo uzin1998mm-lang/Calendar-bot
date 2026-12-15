@@ -1,4 +1,4 @@
-import os, re, json, io, threading, base64, urllib.request
+import os, re, json, io, threading, asyncio, base64, urllib.request
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from PIL import Image, ImageDraw, ImageFont
 from telegram import Update, InputMediaPhoto
