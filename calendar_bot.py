@@ -128,7 +128,7 @@ def draw_lon_cal(data):
             y += 48
         d.rectangle([x0, y, x0+410, y+42], fill="#4E2712"); d.text((x0+205, y+21), "@LONDON2D2025", fill="#F7D08A", font=font(17), anchor="mm")
     txt_img = Image.new("RGBA", (600, 45), (0,0,0,0))
-    ImageDraw.Draw(txt_img).text((300, 22), "ဗုဒ္ဓဟူးနေ့တိုင်းပိတ်ရက်", fill="#145A32", font=font(20, mm=True), anchor="mm")
+    ImageDraw.Draw(txt_img).text((300, 22), "Close every wednesday", fill="#145A32", font=font(20, mm=True), anchor="mm")
     rot = txt_img.rotate(270, expand=True)
     img.paste(rot, (450 - rot.width//2, 650 - rot.height//2), rot)
     return to_buf(img)
