@@ -100,7 +100,7 @@ def draw_eg_main(data):
     d.rectangle([0, 0, W, 55], fill="#EB7B30"); d.text((W//2, 28), "EGYPT 2D CALENDAR", fill="black", font=ft, anchor="mm")
     d.rectangle([0, H-45, W, H], fill="#EB7B30"); d.text((30, H-22), "Close every Tuesday", fill="black", font=fh, anchor="lm")
     d.text((W-30, H-22), "https://t.me", fill="black", font=fh, anchor="rm")
-    rows = data["rows"][-14:]
+    rows = data["rows"][14:]
     for x0, rlist in [(15, rows[:30]), (475, rows[30:60])]:
         cw, y, cx = (115, 48, 48, 48, 48, 48, 48), 65, x0
         for i, h in enumerate(["Date", "5PM", "6PM", "7PM", "8PM", "9PM", "10PM"]):
