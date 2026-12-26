@@ -139,7 +139,9 @@ def draw_lon_cal(data):
     rows = [r for r in data["rows"] if (lambda p: int(p[2])*10000 + int(p[1])*100 + int(p[0]))(r["date"].split(".")) >= 20261224]
 
 
-    for x0, rlist in [(15, rows[:22]), (475, rows[22:44])]:
+    disp = rows[-44:]
+    for x0, rlist in [(15, disp[:22]), (475, disp[22:])]:
+
         d.rectangle([x0, 15, x0+410, 62], fill="#4E2712"); d.text((x0+205, 38), "LONDON 2D 90 Z", fill="#F7D08A", font=ft, anchor="mm")
         cw, y, cx = (110, 50, 50, 50, 50, 50, 50), 62, x0
         for i, h in enumerate(["DATE / TIME","9:30","11:30","1:30","3:30","5:30","7:30"]):
@@ -160,7 +162,7 @@ def draw_lon_cal(data):
     return to_buf(img)
 
 def draw_lon_big(data):
-    cw, rh = 55, 44
+    cw, rh = 46, 46
     W, H = 12*cw + 60, 21*rh + 150
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(28), font(24)
     x0, y0 = 30, 20
@@ -178,7 +180,7 @@ def draw_lon_big(data):
     return to_buf(img)
 
 def draw_lon_6time(data):
-    cw, rh = 34, 24
+    cw, rh = 34, 34
     tw = 4 * cw
     W, H = tw + 260, 16*rh + 110
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(15)
@@ -197,7 +199,7 @@ def draw_lon_6time(data):
     return to_buf(img)
 
 def draw_lon_pair(cols, idxs, data):
-    cw, rh = 34, 24
+    cw, rh = 34, 34
     tw = 4 * cw
     W, H = tw + 260, 18*rh + 80
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(15)
