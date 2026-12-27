@@ -103,7 +103,8 @@ def draw_eg_main(data):
     rows = data["rows"][14:]
     for x0, rlist in [(15, rows[:30]), (475, rows[30:60])]:
         cw, y, cx = (115, 48, 48, 48, 48, 48, 48), 65, x0
-        for i, h in enumerate(["Date", "5PM", "6PM", "7PM", "8PM", "9PM", "10PM"]):
+        for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0+24, x0+(i+1)*2*cw, y0+64], fill="#EB7B30", outline="black", width=3); d.text((x0+(2*i+1)*cw, y0+44), h, fill="black", font=fh, anchor="mm")
+
             d.rectangle([cx, y, cx+cw[i], y+36], fill="#EB7B30", outline="black", width=2); d.text((cx+cw[i]//2, y+18), h, fill="black", font=fh, anchor="mm"); cx += cw[i]
         y += 36
         for ri in range(30):
