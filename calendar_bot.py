@@ -103,7 +103,7 @@ def draw_eg_main(data):
     rows = data["rows"][14:]
     for x0, rlist in [(15, rows[:30]), (475, rows[30:60])]:
         cw, y, cx = (115, 48, 48, 48, 48, 48, 48), 65, x0
-        for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0+24, x0+(i+1)*2*cw, y0+64], fill="#EB7B30", outline="black", width=3); d.text((x0+(2*i+1)*cw, y0+44), h, fill="black", font=fh, anchor="mm")
+        for i, h in enumerate(["Date", "5PM", "6PM", "7PM", "8PM", "9PM", "10PM"]):
 
             d.rectangle([cx, y, cx+cw[i], y+36], fill="#EB7B30", outline="black", width=2); d.text((cx+cw[i]//2, y+18), h, fill="black", font=fh, anchor="mm"); cx += cw[i]
         y += 36
@@ -124,9 +124,10 @@ def draw_eg_small(cols, idxs, rows):
 
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(42), font(46)
     x0, y0 = 20, 30
-    d.rectangle([x0, y0, x0+tw, y0+64], fill="#EB7B30", outline="black", width=3); d.text((x0+tw//2, y0+32), "Egypt 2D", fill="black", font=ft, anchor="mm"); y0 += 64
-    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+56], fill="#EB7B30", outline="black", width=3); d.text((x0+i*2*cw+cw, y0+28), h, fill="black", font=ft, anchor="mm"); y0 += 56
-    d.rectangle([x0, y0, x0+tw, y0+24], fill="white", outline="black", width=3); y0 += 24
+    d.rectangle([x0, y0, x0+tw, y0+50], fill="#EB7B30", outline="black", width=3); d.text((x0+tw//2, y0+25), "Egypt 2D", fill="black", font=ft, anchor="mm")
+    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0+50, x0+(i+1)*2*cw, y0+100], fill="#EB7B30", outline="black", width=3); d.text((x0+(2*i+1)*cw, y0+75), h, fill="black", font=fh, anchor="mm")
+    y0 += 100
+
     rec = rows[-n_rows:]
     for r in range(n_rows):
 
