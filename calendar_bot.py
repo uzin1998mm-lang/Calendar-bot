@@ -125,7 +125,7 @@ def draw_eg_small(cols, idxs, rows):
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(42), font(46)
     x0, y0 = 20, 30
     d.rectangle([x0, y0, x0+tw, y0+50], fill="#EB7B30", outline="black", width=3); d.text((x0+tw//2, y0+25), "Egypt 2D", fill="black", font=ft, anchor="mm")
-    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0+50, x0+(i+1)*2*cw, y0+100], fill="#EB7B30", outline="black", width=3); d.text((x0+(2*i+1)*cw, y0+75), h, fill="black", font=fh, anchor="mm")
+    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0+50, x0+(i+1)*2*cw, y0+100], fill="#EB7B30", outline="black", width=3); d.text((x0+(2*i+1)*cw, y0+75), h, fill="black", font=fn, anchor="mm")
     y0 += 100
 
     rec = rows[-n_rows:]
