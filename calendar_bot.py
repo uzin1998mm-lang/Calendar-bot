@@ -118,14 +118,17 @@ def draw_eg_main(data):
 def draw_eg_small(cols, idxs, rows):
     nc, cw, rh = len(cols)*2, 92, 92
     tw = nc * cw
-    W, H = tw + 300, 17*rh + 180
+    n_rows = max(17, len(rows))
+    W, H = tw + 300, n_rows * rh + 180
+
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(42), font(46)
     x0, y0 = 20, 30
     d.rectangle([x0, y0, x0+tw, y0+64], fill="#EB7B30", outline="black", width=3); d.text((x0+tw//2, y0+32), "Egypt 2D", fill="black", font=ft, anchor="mm"); y0 += 64
     for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+56], fill="#EB7B30", outline="black", width=3); d.text((x0+i*2*cw+cw, y0+28), h, fill="black", font=ft, anchor="mm"); y0 += 56
     d.rectangle([x0, y0, x0+tw, y0+24], fill="white", outline="black", width=3); y0 += 24
-    rec = rows[-16:]
-    for r in range(17):
+    rec = rows[-n_rows:]
+    for r in range(n_rows):
+
         vals = rec[r]["vals"] if r < len(rec) else []
         digs = [ch for idx in idxs for ch in ((list(vals[idx]) + ["", ""])[:2] if idx < len(vals) else ["", ""])]
         for c in range(nc): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=3); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
