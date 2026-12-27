@@ -136,7 +136,8 @@ def draw_lon_cal(data):
     W, H = 900, 1300
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img)
     ft, fh, fn = font(28), font(15), font(22)
-    rows = [r for r in data["rows"] if lambda p: int(p[2])*10000 + int(p[1])*100 + int(p[0])(r["date"].split(".")) >= 20261225]
+    rows = [r for r in data["rows"] if (lambda p: int(p[2])*10000 + int(p[1])*100 + int(p[0]))(r["date"].split(".")) >= 20261225]
+
     disp = rows[-44:]
     for x0, rlist in [(15, disp[:22]), (475, disp[22:])]:
         d.rectangle([x0, 15, x0+410, 62], fill="#4E2712"); d.text((x0+205, 38), "LONDON 2D 90 Z", fill="#F7DC6F", font=ft, anchor="mm")
