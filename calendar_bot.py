@@ -116,102 +116,55 @@ def draw_eg_main(data):
     for idx, ch in enumerate("Egypt 2D Calendar"): d.text((450, 320 + idx*32), ch, fill="black", font=fs, anchor="mm")
     return to_buf(img)
 def draw_eg_small(cols, idxs, rows):
-    nc, cw, rh = len(cols)*2, 55, 42
+    nc, cw, rh = len(cols)*2, 92, 92
     tw = nc * cw
-    W, H = tw + 220, 17*rh + 120
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(22), font(24)
-    x0, y0 = 15, 20
-    d.rectangle([x0, y0, x0+tw, y0+42], fill="#EB7B30", outline="black", width=2); d.text((x0+tw//2, y0+21), "Egypt 2D", fill="black", font=ft, anchor="mm"); y0 += 42
-    for i, c in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+38], fill="#EB7B30", outline="black", width=2); d.text((x0+i*2*cw+cw, y0+19), c, fill="black", font=ft, anchor="mm")
-    y0 += 38; d.rectangle([x0, y0, x0+tw, y0+16], fill="white", outline="black", width=2); y0 += 16
+    W, H = tw + 300, 17*rh + 180
+    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(42), font(46)
+    x0, y0 = 20, 30
+    d.rectangle([x0, y0, x0+tw, y0+64], fill="#EB7B30", outline="black", width=3); d.text((x0+tw//2, y0+32), "Egypt 2D", fill="black", font=ft, anchor="mm"); y0 += 64
+    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+56], fill="#EB7B30", outline="black", width=3); d.text((x0+i*2*cw+cw, y0+28), h, fill="black", font=ft, anchor="mm"); y0 += 56
+    d.rectangle([x0, y0, x0+tw, y0+24], fill="white", outline="black", width=3); y0 += 24
     rec = rows[-16:]
     for r in range(17):
         vals = rec[r]["vals"] if r < len(rec) else []
         digs = [ch for idx in idxs for ch in ((list(vals[idx]) + ["", ""])[:2] if idx < len(vals) else ["", ""])]
-        for c in range(nc): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
+        for c in range(nc): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=3); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
-    return to_buf(img)
-
-def draw_lon_cal(data):
-    W, H = 900, 1300
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img)
-    ft, fh, fn = font(28), font(15), font(22)
-    rows = [r for r in data["rows"] if (lambda p: int(p[2])*10000 + int(p[1])*100 + int(p[0]))(r["date"].split(".")) >= 20261224]
-
-
-    disp = rows[-44:]
-    for x0, rlist in [(15, disp[:22]), (475, disp[22:])]:
-
-        d.rectangle([x0, 15, x0+410, 62], fill="#4E2712"); d.text((x0+205, 38), "LONDON 2D 90 Z", fill="#F7D08A", font=ft, anchor="mm")
-        cw, y, cx = (110, 50, 50, 50, 50, 50, 50), 62, x0
-        for i, h in enumerate(["DATE / TIME","9:30","11:30","1:30","3:30","5:30","7:30"]):
-            d.rectangle([cx, y, cx+cw[i], y+36], fill="#381808", outline="#D4AF37", width=1); d.text((cx+cw[i]//2, y+18), h, fill="#F7D08A", font=font(13 if i==0 else 15), anchor="mm"); cx += cw[i]
-        y += 36
-        for ri in range(22):
-            row = rlist[ri] if ri < len(rlist) else {"date": "", "vals": [""]*6}
-            cx = x0; d.rectangle([cx, y, cx+cw[0], y+48], fill="#F6F7D7", outline="#666", width=1); d.text((cx+cw[0]//2, y+24), row["date"], fill="#145A32", font=fh, anchor="mm"); cx += cw[0]
-            for ci in range(6):
-                v = row["vals"][ci] if ci < len(row["vals"]) else ""
-                d.rectangle([cx, y, cx+cw[ci+1], y+48], fill="white", outline="#666", width=1); d.text((cx+cw[ci+1]//2, y+24), v, fill="#111", font=fn, anchor="mm"); cx += cw[ci+1]
-            y += 48
-        d.rectangle([x0, y, x0+410, y+42], fill="#4E2712"); d.text((x0+205, y+21), "@LONDON2D2025", fill="#F7D08A", font=font(17), anchor="mm")
-    txt_img = Image.new("RGBA", (600, 45), (0,0,0,0))
-    ImageDraw.Draw(txt_img).text((300, 22), "Close every wednesday", fill="#145A32", font=font(20, mm=True), anchor="mm")
-    rot = txt_img.rotate(270, expand=True)
-    img.paste(rot, (450 - rot.width//2, 650 - rot.height//2), rot)
-    return to_buf(img)
-
-def draw_lon_big(data):
-    cw, rh = 46, 46
-    W, H = 12*cw + 60, 21*rh + 150
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(28), font(24)
-    x0, y0 = 30, 20
-    d.rectangle([x0, y0, x0+12*cw, y0+48], fill="white", outline="black", width=2); d.text((W//2, y0+24), "L O N D O N   2 D   9 0 Z", fill="#145A32", font=ft, anchor="mm"); y0 += 48
-    for i, h in enumerate(["9:30","11:30","1:30","3:30","5:30","7:30"]):
-        d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+40], fill="#4E2712", outline="black", width=2); d.text((x0+i*2*cw+cw, y0+20), h, fill="#F7D08A", font=font(20), anchor="mm")
-    y0 += 40
-    rec = data["rows"][-21:]
-    for r in range(21):
-        vals = rec[r]["vals"] if r < len(rec) else []
-        digs = [ch for idx in range(6) for ch in ((list(vals[idx]) + ["",""])[:2] if idx < len(vals) else ["",""])]
-        for c in range(12): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
-        y0 += rh
-    d.rectangle([x0, y0+8, x0+12*cw, y0+48], fill="white", outline="black", width=2); d.text((W//2, y0+28), "h t t p s : / / t . m e / L O N D O N 2 D 2 0 2 5", fill="black", font=font(18), anchor="mm")
     return to_buf(img)
 
 def draw_lon_6time(data):
-    cw, rh = 34, 34
+    cw, rh = 72, 72
     tw = 4 * cw
-    W, H = tw + 260, 16*rh + 110
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(15)
-    x0, y0 = 12, 12
-    d.rectangle([x0, y0, x0+tw, y0+26], fill="white", outline="black", width=1); d.text((x0+tw//2, y0+13), "LONDON 90 Z", fill="#145A32", font=font(14), anchor="mm"); y0 += 26
-    d.rectangle([x0, y0, x0+tw, y0+24], fill="#4E2712", outline="black", width=1); d.text((x0+tw//2, y0+12), "6 TIME", fill="#F7D08A", font=font(14), anchor="mm"); y0 += 27
+    W, H = tw + 340, 16*rh + 180
+    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(30), font(34)
+    x0, y0 = 20, 20
+    d.rectangle([x0, y0, x0+tw, y0+52], fill="white", outline="black", width=2); d.text((x0+tw//2, y0+26), "LONDON 90 Z", fill="#145A32", font=ft, anchor="mm"); y0 += 52
+    d.rectangle([x0, y0, x0+tw, y0+48], fill="#4E2712", outline="black", width=2); d.text((x0+tw//2, y0+24), "6 TIME", fill="#F7DC6F", font=ft, anchor="mm"); y0 += 48
     rec = data["rows"][-5:]
     for r in range(5):
         vals = rec[r]["vals"] if r < len(rec) else [""]*6
         for br in range(3):
             digs = ((list(vals[br*2])+["",""])[:2]) + ((list(vals[br*2+1])+["",""])[:2])
-            for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=1); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
+            for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
             y0 += rh
-        y0 += 5
-    for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=1)
+        y0 += 10
+    for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2)
     return to_buf(img)
 
 def draw_lon_pair(cols, idxs, data):
-    cw, rh = 34, 34
+    cw, rh = 72, 72
     tw = 4 * cw
-    W, H = tw + 260, 18*rh + 80
-    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); fn = font(15)
-    x0, y0 = 12, 12
-    d.rectangle([x0, y0, x0+tw, y0+26], fill="white", outline="black", width=1); d.text((x0+tw//2, y0+13), "LONDON 2D", fill="#145A32", font=font(14), anchor="mm"); y0 += 26
-    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+24], fill="#4E2712", outline="black", width=1); d.text((x0+i*2*cw+cw, y0+12), h, fill="#F7D08A", font=font(13), anchor="mm")
-    y0 += 24
+    W, H = tw + 340, 18*rh + 140
+    img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(30), font(34)
+    x0, y0 = 20, 20
+    d.rectangle([x0, y0, x0+tw, y0+52], fill="white", outline="black", width=2); d.text((x0+tw//2, y0+26), "LONDON 2D", fill="#145A32", font=ft, anchor="mm"); y0 += 52
+    for i, h in enumerate(cols): d.rectangle([x0+i*2*cw, y0, x0+(i+1)*2*cw, y0+48], fill="#4E2712", outline="black", width=2); d.text((x0+i*2*cw+cw, y0+24), h, fill="#F7DC6F", font=ft, anchor="mm")
+    y0 += 48
     rec = data["rows"][-17:]
     for r in range(18):
         vals = rec[r]["vals"] if r < len(rec) else []
         digs = [ch for idx in idxs for ch in ((list(vals[idx])+["",""])[:2] if idx < len(vals) else ["",""])]
-        for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=1); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
+        for c in range(4): d.rectangle([x0+c*cw, y0, x0+(c+1)*cw, y0+rh], fill="white", outline="black", width=2); d.text((x0+c*cw+cw//2, y0+rh//2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
     return to_buf(img)
 
