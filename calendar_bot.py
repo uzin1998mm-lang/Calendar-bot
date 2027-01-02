@@ -226,10 +226,10 @@ def draw_lon_pair(cols, idxs, data):
         y0 += rh
     return to_buf(img)
 
-
 def build_app(tok, m):
     app = Application.builder().token(tok).build()
-    async def send_all(u: Update):
+    async def send_all(u: Update, post_ch=True):
+
         data = load_data(m)
         if m == "london":
             imgs = [draw_lon_cal(data), draw_lon_big(data), draw_lon_6time(data)] + [draw_lon_pair(c, i, data) for c, i in [((["9:30","11:30"],[0,1])),((["1:30","3:30"],[2,3])),((["5:30","7:30"],[4,5]))]]
@@ -238,7 +238,8 @@ def build_app(tok, m):
                 im.seek(0)
                 media.append(InputMediaPhoto(im))
             await u.message.reply_media_group(media)
-            if LONDON_CHANNEL:
+            if LONDON_CHANNEL and post_ch:
+
                 for im in imgs: im.seek(0)
                 await app.bot.send_media_group(LONDON_CHANNEL, [InputMediaPhoto(im, caption="*** 🅛🅞🅝🅓🅞🅝 ➋🅓 ***\n 90🆉 🆄🅿🅳🅰🆃🅴" if i == 0 else None) for i, im in enumerate(imgs)])
         else:
@@ -276,7 +277,9 @@ def build_app(tok, m):
         if os.path.exists(f"{m}_data.json"): os.remove(f"{m}_data.json")
         await u.message.reply_text("🔄 မူလဂဏန်းများ ပြန်ထည့်ပြီးပါပြီ။ /show နှိပ်ကြည့်ပါ။")
 
-    async def cmd_show(u: Update, c: ContextTypes.DEFAULT_TYPE): await send_all(u)
+    async def cmd_show(u: Update, c: ContextTypes.DEFAULT_TYPE):
+    await send_all(u, False)
+
     app.add_handler(CommandHandler("show", cmd_show))
     app.add_handler(CommandHandler("date", cmd_date))
     app.add_handler(CommandHandler("clear", cmd_clear))
