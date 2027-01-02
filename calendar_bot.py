@@ -278,7 +278,7 @@ def build_app(tok, m):
         await u.message.reply_text("🔄 မူလဂဏန်းများ ပြန်ထည့်ပြီးပါပြီ။ /show နှိပ်ကြည့်ပါ။")
 
     async def cmd_show(u: Update, c: ContextTypes.DEFAULT_TYPE):
-    await send_all(u, False)
+        await send_all(u, False)
 
     app.add_handler(CommandHandler("show", cmd_show))
     app.add_handler(CommandHandler("date", cmd_date))
